@@ -6824,6 +6824,14 @@ SetVideoModeImpl(int width, int height, int bpp, Uint32 flags12)
             return EndVidModeCreate();
         }
 
+        if (VideoTexture20) {
+            int tw = 0, th = 0;
+            if ((SDL20_QueryTexture(VideoTexture20, NULL, NULL, &tw, &th) < 0) || (tw != width) || (th != height)) {
+                SDL20_DestroyTexture(VideoTexture20);
+                VideoTexture20 = NULL;
+            }
+        }
+
         if (!VideoTexture20) {
             SDL20_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, WantScaleMethodNearest ? "0" : "1");
             VideoTexture20 = SDL20_CreateTexture(VideoRenderer20, rinfo.texture_formats[0], SDL_TEXTUREACCESS_STREAMING, width, height);
@@ -6842,8 +6850,8 @@ SetVideoModeImpl(int width, int height, int bpp, Uint32 flags12)
             }
         }
 
-        /* don't need conversion, or need to change the conversion surface's format? Nuke the existing surface (and maybe rebuild it later). */
-        if (VideoConvertSurface20 && ((rinfo.texture_formats[0] == appfmt) || (rinfo.texture_formats[0] != VideoConvertSurface20->format->format))) {
+        /* don't need conversion, or need to change the conversion surface's format or size? Nuke the existing surface (and maybe rebuild it later). */
+        if (VideoConvertSurface20 && ((rinfo.texture_formats[0] == appfmt) || (rinfo.texture_formats[0] != VideoConvertSurface20->format->format) || (VideoConvertSurface20->w != width) || (VideoConvertSurface20->h != height))) {
             SDL20_FreeSurface(VideoConvertSurface20);
             VideoConvertSurface20 = NULL;
         }
